@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>VIP Graduation Pass — Hạ Văn Minh | BDU Class of 2027</title>
+
+  <!-- Google Fonts: Neo-Editorial Serif + Modern Sans + Monospace -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./output.css">
+  <!-- Tailwind CSS & Canvas Confetti -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#F7F5F0',
+            ivory: '#EFECE4',
+            obsidian: '#0D131F',
+            midnight: '#141D2F',
+            champagne: '#C69C4E',
+            champagneLight: '#E8CFA0',
+            cobalt: '#1D4ED8',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-alabaster: #F7F5F0;
+      --bg-obsidian: #0D131F;
+      --gold: #C69C4E;
+      --gold-light: #E8CFA0;
+      --cobalt: #1D4ED8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-alabaster);
+      color: var(--bg-obsidian);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-alabaster);
+      background-image:
+        radial-gradient(at 12% 8%, rgba(198, 156, 78, 0.12) 0px, transparent 48%),
+        radial-gradient(at 88% 18%, rgba(29, 78, 216, 0.08) 0px, transparent 52%),
+        radial-gradient(at 50% 92%, rgba(198, 156, 78, 0.09) 0px, transparent 50%);
+      color: #0D131F;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* =====================================================================
+       1. MÀN HÌNH MỞ ĐẦU: ĐÓNG DẤU THẺ ĐẶC QUYỀN (STAMP-TO-UNLOCK PASS)
+       ===================================================================== */
+    #intro-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 30%, #17233B 0%, #0A0F1A 75%, #060911 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s;
+    }
+
+    #intro-gate.unlocked {
+      opacity: 0;
+      transform: scale(1.04);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .gate-ticket {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(232, 207, 160, 0.35);
+      border-radius: 28px;
+      padding: 32px 26px;
+      color: #F7F5F0;
+      position: relative;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .gate-ticket:hover {
+      transform: translateY(-4px);
+      border-color: rgba(232, 207, 160, 0.75);
+    }
+
+    /* Rãnh xé vé đặc trưng Boarding Pass */
+    .ticket-perforation {
+      position: relative;
+      margin: 22px -26px;
+      border-top: 1.5px dashed rgba(232, 207, 160, 0.32);
+    }
+    .ticket-perforation::before,
+    .ticket-perforation::after {
+      content: '';
+      position: absolute;
+      top: -12px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: #0B111E;
+      border: 1px solid rgba(232, 207, 160, 0.25);
+    }
+    .ticket-perforation::before { left: -12px; }
+    .ticket-perforation::after { right: -12px; }
+
+    /* Con dấu xác thực đập xuống khi chạm */
+    #verified-stamp {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(2.4) rotate(-18deg);
+      opacity: 0;
+      pointer-events: none;
+      border: 3px solid #E8CFA0;
+      color: #E8CFA0;
+      background: rgba(13, 19, 31, 0.88);
+      padding: 10px 22px;
+      border-radius: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      box-shadow: 0 0 30px rgba(198, 156, 78, 0.6);
+      transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 20;
+      white-space: nowrap;
+    }
+
+    #verified-stamp.stamped {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1) rotate(-10deg);
+    }
+
+    /* =====================================================================
+       2. THẺ VIP 3D TILT & LẬT HAI MẶT (INTERACTIVE 3D VIP PASS)
+       ===================================================================== */
+    .pass-perspective {
+      perspective: 1600px;
+      width: 100%;
+      max-width: 410px;
+      margin: 0 auto;
+    }
+
+    .pass-card-3d {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4.45;
+      transform-style: preserve-3d;
+      transition: transform 0.75s cubic-bezier(0.23, 1, 0.32, 1);
+      cursor: pointer;
+    }
+
+    .pass-card-3d.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .pass-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 28px 65px rgba(13, 19, 31, 0.28), 0 0 0 1px rgba(198, 156, 78, 0.45);
+    }
+
+    .pass-front {
+      background: linear-gradient(155deg, #11192B 0%, #090E18 58%, #131F36 100%);
+      color: #F7F5F0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px;
+    }
+
+    .pass-back {
+      background: linear-gradient(160deg, #152038 0%, #0B111E 100%);
+      color: #F7F5F0;
+      transform: rotateY(180deg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px;
+    }
+
+    /* Hiệu ứng ánh kim Holographic chạy theo con trỏ chuột trên Laptop */
+    .holo-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 50%),
+        rgba(232, 207, 160, 0.24) 0%,
+        rgba(56, 189, 248, 0.08) 32%,
+        transparent 68%
+      );
+      mix-blend-mode: screen;
+      z-index: 15;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Dây đeo thẻ kim loại phía trên VIP Pass */
+    .lanyard-slot {
+      width: 56px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(247, 245, 240, 0.14);
+      border: 1px solid rgba(232, 207, 160, 0.4);
+      margin: 0 auto 10px;
+    }
+
+    /* =====================================================================
+       3. BỐ CỤC TẠP CHÍ BENTO & THANH CUỘN
+       ===================================================================== */
+    .bento-card {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(13, 19, 31, 0.08);
+      border-radius: 26px;
+      box-shadow: 0 12px 36px rgba(13, 19, 31, 0.05);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .bento-card:hover {
+      border-color: rgba(198, 156, 78, 0.45);
+      box-shadow: 0 18px 44px rgba(13, 19, 31, 0.08);
+    }
+
+    .bento-dark {
+      background: linear-gradient(150deg, #11192B 0%, #090E18 100%);
+      color: #F7F5F0;
+      border: 1px solid rgba(198, 156, 78, 0.35);
+      border-radius: 26px;
+      box-shadow: 0 20px 50px rgba(13, 19, 31, 0.18);
+    }
+
+    /* Thư viện ảnh vuốt ngang mượt trên Mobile, lưới Masonry trên Desktop */
+    @media (max-width: 959px) {
+      .mobile-snap-gallery {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 14px;
+        padding-bottom: 10px;
+        scrollbar-width: none;
+      }
+      .mobile-snap-gallery::-webkit-scrollbar {
+        display: none;
+      }
+      .mobile-snap-item {
+        flex: 0 0 82%;
+        scroll-snap-align: center;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .mobile-snap-gallery {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+      }
+      .mobile-snap-item.featured-wide {
+        grid-column: span 2;
+      }
+    }
+
+    /* Thanh cuộn tinh tế cho Sổ Lưu Bút */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(198, 156, 78, 0.4);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-champagne selection:text-obsidian">
+
+  <!-- Nhạc nền (tùy chọn gắn file assets/bgm.mp3, nếu chưa có sẽ phát hợp âm chúc mừng ấm áp) -->
+  <audio id="bgm-player" src="assets/bye.mp3" loop preload="none"></audio>
+
+  <!-- Input ẩn tải ảnh cá nhân & ảnh kỷ niệm -->
+  <input type="file" id="avatar-upload-input" accept="image/*" class="hidden" />
+  <input type="file" id="gallery-upload-input" accept="image/*" class="hidden" />
+
+  <!-- =====================================================================
+       MÀN HÌNH CHÀO MỪNG: ĐÓNG DẤU THẺ ĐẶC QUYỀN (VIP GRADUATION PASS)
+       ===================================================================== -->
+  <div id="intro-gate" onclick="unlockGraduationPass()">
+    <div class="gate-ticket">
+      <div id="verified-stamp">VERIFIED GRADUATE • BDU 2027</div>
+
+      <div class="flex items-center justify-between text-xs font-mono tracking-widest text-champagneLight/80 uppercase">
+        <span>BDU • GRADUATION EDITION</span>
+        <span>NO. 2027-HVM</span>
+      </div>
+
+      <div class="mt-6">
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider bg-champagne/15 text-champagneLight border border-champagne/40">
+          Thẻ Mời Danh Dự • VIP Pass
+        </span>
+        <h1 class="font-serif text-4xl sm:text-5xl font-bold text-alabaster mt-3 leading-tight">
+          Lễ Tốt Nghiệp <br />
+          <span class="italic text-champagneLight">Hạ Văn Minh</span>
+        </h1>
+        <p class="text-sm text-slate-300 mt-2">
+          Trường Đại Học Bình Dương • Niên khóa 2022 – 2026
+        </p>
+      </div>
+
+      <div class="ticket-perforation"></div>
+
+      <div class="grid grid-cols-2 gap-3 text-left font-mono text-xs">
+        <div>
+          <span class="block text-[10px] text-slate-400 uppercase">Thời gian</span>
+          <span class="text-alabaster font-semibold">07:30 • 20.03.2027</span>
+        </div>
+        <div>
+          <span class="block text-[10px] text-slate-400 uppercase">Địa điểm</span>
+          <span class="text-alabaster font-semibold">Hội Trường A — Cơ sở chính BDU</span>
+        </div>
+      </div>
+
+      <div class="mt-7">
+        <button type="button" class="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#C69C4E] via-[#E8CFA0] to-[#C69C4E] text-obsidian font-bold text-xs sm:text-sm uppercase tracking-widest shadow-lg shadow-champagne/30 flex items-center justify-center gap-2 transition active:scale-95">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Chạm Để Đóng Dấu & Mở Thiệp</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       THANH ĐIỀU HƯỚNG NỔI TRÊN DESKTOP / LAPTOP (>= 960px)
+       ===================================================================== -->
+  <header class="hidden lg:block sticky top-4 z-50 max-w-6xl mx-auto px-6">
+    <nav class="flex items-center justify-between px-6 py-3 rounded-full bg-white/80 backdrop-blur-xl border border-obsidian/10 shadow-sm">
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-champagne animate-pulse"></span>
+        <span class="font-mono text-xs font-bold tracking-wider uppercase text-obsidian">
+          BDU 2027 • HẠ VĂN MINH
+        </span>
+      </div>
+
+      <div class="flex items-center gap-7 text-xs font-semibold tracking-wide text-slate-600">
+        <a href="#sec-event" class="hover:text-obsidian transition">Sự kiện & Thời gian</a>
+        <a href="#sec-timeline" class="hover:text-obsidian transition">Lịch trình</a>
+        <a href="#sec-gallery" class="hover:text-obsidian transition">Khoảnh khắc</a>
+        <a href="#sec-rsvp" class="hover:text-obsidian transition">Sổ lưu bút</a>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openQuickEditModal()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-ivory hover:bg-champagne/20 text-obsidian border border-obsidian/10 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-champagne" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+            <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+          </svg>
+          Tùy chỉnh thông tin
+        </button>
+
+        <button type="button" id="desktop-music-btn" onclick="toggleAudio()" class="p-2 rounded-full bg-obsidian text-champagneLight hover:bg-midnight transition" title="Bật/Tắt nhạc nền">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
+          </svg>
+        </button>
+
+        <button type="button" onclick="sharePage()" class="px-4 py-1.5 rounded-full text-xs font-bold bg-obsidian text-alabaster hover:bg-cobalt transition">
+          Chia sẻ thiệp
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- =====================================================================
+       BỐ CỤC CHÍNH: CHIA ĐÔI BẤT ĐỐI XỨNG TRÊN LAPTOP | CUỘN MƯỢT TRÊN MOBILE
+       ===================================================================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 lg:pt-10 pb-28 lg:pb-16">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+
+      <!-- =================================================================
+           CỘT TRÁI (5/12 TRÊN LAPTOP): THẺ VIP ÁNH KIM 3D LẬT HAI MẶT
+           ================================================================= -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-24 flex flex-col items-center">
+        <!-- Thanh công cụ nhanh phía trên thẻ cho Mobile -->
+        <div class="w-full max-w-[410px] flex items-center justify-between mb-3 lg:hidden">
+          <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            VIP GRADUATION PASS
+          </span>
+          <button type="button" onclick="openQuickEditModal()" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-white border border-obsidian/10 text-obsidian shadow-sm">
+            Sửa thông tin
+          </button>
+        </div>
+
+        <!-- Khung Thẻ 3D -->
+        <div class="pass-perspective" id="pass-tilt-zone">
+          <div class="pass-card-3d" id="vip-pass-card" onclick="flipVipPass()">
+
+            <!-- MẶT TRƯỚC THẺ VIP -->
+            <div class="pass-face pass-front">
+              <div class="holo-sheen" id="holo-sheen-front"></div>
+
+              <div>
+                <div class="lanyard-slot"></div>
+                <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                  <div>
+                    <div class="font-mono text-[10px] tracking-widest text-champagneLight uppercase">
+                      Bình Dương University
+                    </div>
+                    <div class="text-xs font-bold tracking-wide text-white">
+                      GRADUATION CONVOCATION
+                    </div>
+                  </div>
+                  <!-- Huy hiệu BDU tối giản sang trọng -->
+                  <div class="w-10 h-10 rounded-full bg-champagne/15 border border-champagne/50 flex items-center justify-center font-serif font-bold text-champagneLight text-sm">
+                    BDU
+                  </div>
+                </div>
+              </div>
+
+              <!-- Khung ảnh Tân Cử Nhân -->
+              <div class="relative my-3 flex-1 rounded-2xl overflow-hidden border border-champagne/40 bg-midnight group" onclick="event.stopPropagation()">
+                <img id="vip-avatar-img" src="" alt="Tân Cử Nhân Hạ Văn Minh" class="w-full h-full object-cover hidden" />
+
+                <!-- Đồ họa Vector mặc định sang trọng (không bao giờ lỗi link ảnh) -->
+                <div id="vip-avatar-placeholder" class="w-full h-full flex flex-col items-center justify-center p-5 text-center bg-gradient-to-b from-[#162238] to-[#0B111E]">
+                  <svg viewBox="0 0 160 150" class="w-28 h-28 mb-2">
+                    <circle cx="80" cy="75" r="64" fill="none" stroke="rgba(232,207,160,0.28)" stroke-width="1.2" stroke-dasharray="4 4" />
+                    <polygon points="80,28 134,50 80,72 26,50" fill="#C69C4E" />
+                    <path d="M48,62 L48,84 C48,94 112,94 112,84 L112,62" fill="none" stroke="#E8CFA0" stroke-width="3.5" />
+                    <line x1="128" y1="52" x2="128" y2="88" stroke="#E8CFA0" stroke-width="2.5" />
+                    <circle cx="128" cy="91" r="3.5" fill="#E8CFA0" />
+                    <text x="80" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#E8CFA0" letter-spacing="2">CLASS OF 2026</text>
+                  </svg>
+                  <p class="font-serif italic text-base text-champagneLight">
+                    “Tri thức vững vàng — Tương lai rộng mở”
+                  </p>
+                </div>
+
+                <!-- Nút tải ảnh chân dung lên xem trực tiếp -->
+                <button type="button" onclick="triggerAvatarUpload()" class="absolute bottom-3 right-3 z-20 px-3 py-1.5 rounded-full bg-obsidian/85 hover:bg-champagne text-champagneLight hover:text-obsidian border border-champagne/50 text-[11px] font-semibold backdrop-blur-md flex items-center gap-1.5 transition">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
+                    <circle cx="12" cy="13" r="4" />
+                  </svg>
+                  Thay ảnh của bạn
+                </button>
+              </div>
+
+              <!-- Tên & Ngành học -->
+              <div>
+                <div class="flex items-end justify-between gap-2">
+                  <div>
+                    <span class="font-mono text-[10px] uppercase tracking-widest text-champagneLight block">
+                      Tân Cử Nhân
+                    </span>
+                    <h2 id="display-name" class="font-serif text-3xl sm:text-4xl font-bold text-white leading-none mt-1">
+                      Hạ Văn Minh
+                    </h2>
+                    <p id="display-major" class="text-xs text-slate-300 font-medium mt-1.5">
+                      Công Nghệ Thông Tin • Khóa K25 (2022–2026)
+                    </p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-md bg-champagne text-obsidian font-mono text-[11px] font-bold">
+                    2027
+                  </span>
+                </div>
+
+                <!-- Mã vạch trang trí dưới đáy thẻ -->
+                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+                  <div class="font-mono text-[10px] text-slate-400">
+                    ID: #BDU-2027-HVM
+                  </div>
+                  <div class="text-[11px] font-semibold text-champagneLight flex items-center gap-1">
+                    <span>Chạm lật mặt sau</span>
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17 1l4 4-4 4" /><path d="M3 11V9a4 4 0 014-4h14" />
+                      <path d="M7 23l-4-4 4-4" /><path d="M21 13v2a4 4 0 01-4 4H3" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- MẶT SAU THẺ VIP (THƯ NGỎ & MÃ QR) -->
+            <div class="pass-face pass-back">
+              <div>
+                <div class="lanyard-slot"></div>
+                <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                  <span class="font-mono text-[11px] text-champagneLight uppercase tracking-widest">
+                    OFFICIAL INVITATION
+                  </span>
+                  <span class="font-mono text-[11px] text-slate-400">PASS #01</span>
+                </div>
+
+                <h3 class="font-serif text-2xl font-bold text-champagneLight mt-4">
+                  Trân Trọng Kính Mời
+                </h3>
+                <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed mt-2.5">
+                  Sự hiện diện và lời chúc tốt đẹp của Quý Thầy Cô, Gia đình cùng Bạn bè là niềm vinh hạnh lớn lao, góp phần làm trọn vẹn ngày lễ trưởng thành của <strong class="text-white" id="back-name">Hạ Văn Minh</strong>.
+                </p>
+
+                <div class="mt-4 p-3.5 rounded-xl bg-white/5 border border-champagne/25 space-y-2 text-xs">
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Ngày lễ:</span>
+                    <span class="font-semibold text-white" id="back-date">Thứ Bảy, 21/11/2026</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Đón khách:</span>
+                    <span class="font-semibold text-champagneLight" id="back-time">07:30 Sáng</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Trang phục:</span>
+                    <span class="font-semibold text-white">Lịch sự / Smart Casual</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mã QR & Nút lật lại -->
+              <div class="flex items-center gap-3.5 pt-3 border-t border-white/10">
+                <div class="w-20 h-20 rounded-xl bg-white p-1.5 shrink-0">
+                  <img id="pass-qr-code" src="" alt="QR Thiệp Mời" class="w-full h-full object-contain" />
+                </div>
+                <div class="text-left">
+                  <div class="text-xs font-bold text-white">Quét mã mở thiệp</div>
+                  <p class="text-[11px] text-slate-400 mt-0.5">
+                    Chia sẻ nhanh cho bạn bè hoặc lưu vé điện tử này khi đến dự lễ.
+                  </p>
+                  <span class="inline-block mt-1.5 font-mono text-[10px] text-champagneLight">
+                    ↻ Chạm để xem mặt trước
+                  </span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Nút lật thẻ rõ ràng bên dưới cho người dùng dễ thao tác -->
+        <div class="mt-4 flex items-center gap-3">
+          <button type="button" onclick="flipVipPass()" class="px-4 py-2 rounded-full text-xs font-semibold bg-white border border-obsidian/10 text-obsidian hover:border-champagne transition shadow-sm flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-champagne" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 2v6h-6" /><path d="M3 12a9 9 0 0115-6.7L21 8" />
+              <path d="M3 22v-6h6" /><path d="M21 12a9 9 0 01-15 6.7L3 16" />
+            </svg>
+            Lật mặt trước / sau thẻ
+          </button>
+
+          <button type="button" onclick="reopenIntroGate()" class="px-4 py-2 rounded-full text-xs font-semibold bg-ivory border border-obsidian/10 text-slate-700 hover:text-obsidian transition">
+            Xem lại dấu ấn mở thiệp
+          </button>
+        </div>
+      </aside>
+
+      <!-- =================================================================
+           CỘT PHẢI (7/12 TRÊN LAPTOP): LƯỚI TẠP CHÍ BENTO EDITORIAL
+           ================================================================= -->
+      <div class="lg:col-span-7 space-y-6 lg:space-y-8">
+
+        <!-- 1. HERO EDITORIAL HEADER & TRÍCH DẪN -->
+        <section class="bento-card p-6 sm:p-8 lg:p-10 relative overflow-hidden">
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span class="px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-obsidian text-champagneLight">
+              GRADUATION INVITATION
+            </span>
+            <span class="px-3 py-1 rounded-full text-[11px] font-mono font-semibold bg-champagne/15 text-obsidian">
+              TRƯỜNG ĐẠI HỌC BÌNH DƯƠNG
+            </span>
+          </div>
+
+          <h1 class="font-serif text-4xl sm:text-5xl lg:text-[54px] font-bold text-obsidian leading-[1.12]">
+            Cột Mốc Trưởng Thành & <span class="italic text-champagne">Khởi Đầu Mới</span>
+          </h1>
+
+          <p id="display-quote" class="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed border-l-2 border-champagne pl-4 italic">
+            “Bốn năm giảng đường là hành trình của những nỗ lực bền bỉ, những người bạn đồng hành tuyệt vời và khát vọng chinh phục công nghệ. Trân trọng kính mời bạn đến chung vui trong khoảnh khắc ý nghĩa này!”
+          </p>
+
+          <!-- Thống kê dấu ấn gọn gàng -->
+          <div class="grid grid-cols-3 gap-3 mt-6 pt-6 border-t border-obsidian/10 text-center sm:text-left">
+            <div>
+              <div class="font-mono text-xs text-slate-400 uppercase">Niên khóa</div>
+              <div class="font-serif text-xl sm:text-2xl font-bold text-obsidian">2022 – 2026</div>
+            </div>
+            <div>
+              <div class="font-mono text-xs text-slate-400 uppercase">Danh hiệu</div>
+              <div class="font-serif text-xl sm:text-2xl font-bold text-obsidian">Tân Cử Nhân</div>
+            </div>
+            <div>
+              <div class="font-mono text-xs text-slate-400 uppercase">Khóa học</div>
+              <div class="font-serif text-xl sm:text-2xl font-bold text-champagne">Khóa K25</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. BENTO GRID: THỜI GIAN, ĐỊA ĐIỂM & ĐẾM NGƯỢC -->
+        <section id="sec-event" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Thẻ Thời Gian & Địa Điểm -->
+          <div class="bento-card p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-champagne">
+                  01 / THỜI GIAN & ĐỊA ĐIỂM
+                </span>
+                <span class="w-2 h-2 rounded-full bg-cobalt"></span>
+              </div>
+
+              <div class="mt-4 flex items-baseline gap-3">
+                <span id="display-day-num" class="font-serif text-6xl font-bold text-obsidian leading-none">21</span>
+                <div>
+                  <div id="display-month-year" class="font-bold text-base text-obsidian">Tháng 03, 2027</div>
+                  <div id="display-weekday-time" class="text-xs font-mono text-slate-500">Thứ Bảy • 07:30 Sáng</div>
+                </div>
+              </div>
+
+              <div class="mt-5 pt-4 border-t border-obsidian/10">
+                <div id="display-venue" class="font-bold text-sm text-obsidian">
+                  Hội Trường A — Trường Đại Học Bình Dương
+                </div>
+                <p id="display-address" class="text-xs text-slate-500 mt-1 leading-relaxed">
+                  504 Đại lộ Bình Dương, P. Hiệp Thành, TP. Thủ Dầu Một, Bình Dương
+                </p>
+              </div>
+            </div>
+
+            <div class="mt-6 grid grid-cols-2 gap-2.5">
+              <a id="maps-link" href="https://maps.google.com/?q=%C4%90%E1%BA%A1i+H%E1%BB%8Dc+B%C3%ACnh+D%C6%B0%C6%A1ng,+504+%C4%90%E1%BA%A1i+l%E1%BB%99+B%C3%ACnh+D%C6%B0%C6%A1ng" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-obsidian text-alabaster hover:bg-cobalt text-xs font-bold text-center transition flex items-center justify-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" /><circle cx="12" cy="10" r="3" />
+                </svg>
+                Google Maps
+              </a>
+              <button type="button" onclick="downloadICSFile()" class="py-2.5 px-3 rounded-xl bg-ivory hover:bg-champagne/25 text-obsidian border border-obsidian/10 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-champagne" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+                Lưu Lịch
+              </button>
+            </div>
+          </div>
+
+          <!-- Thẻ Đồng Hồ Đếm Ngược Tối Giản Sang Trọng -->
+          <div class="bento-dark p-6 flex flex-col justify-between">
+            <div>
+              <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-champagneLight">
+                02 / COUNTDOWN TO CEREMONY
+              </span>
+              <h3 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-2">
+                Đếm Ngược Giờ Khai Mạc
+              </h3>
+              <p class="text-xs text-slate-400 mt-1">
+                Hẹn gặp bạn tại sảnh đón khách Hội Trường A
+              </p>
+            </div>
+
+            <div class="grid grid-cols-4 gap-2 my-6">
+              <div class="rounded-2xl bg-white/5 border border-champagne/30 p-3 text-center">
+                <div id="cd-days" class="font-mono text-2xl sm:text-3xl font-bold text-champagneLight">00</div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 mt-1">Ngày</div>
+              </div>
+              <div class="rounded-2xl bg-white/5 border border-champagne/30 p-3 text-center">
+                <div id="cd-hours" class="font-mono text-2xl sm:text-3xl font-bold text-white">00</div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 mt-1">Giờ</div>
+              </div>
+              <div class="rounded-2xl bg-white/5 border border-champagne/30 p-3 text-center">
+                <div id="cd-mins" class="font-mono text-2xl sm:text-3xl font-bold text-white">00</div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 mt-1">Phút</div>
+              </div>
+              <div class="rounded-2xl bg-white/5 border border-champagne/30 p-3 text-center">
+                <div id="cd-secs" class="font-mono text-2xl sm:text-3xl font-bold text-champagneLight">00</div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 mt-1">Giây</div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 border-t border-white/10 pt-3">
+              <span>STATUS: CONFIRMED</span>
+              <span class="text-champagneLight">BDU • THỦ DẦU MỘT</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. LỊCH TRÌNH BUỔI LỄ (TIMELINE) -->
+        <section id="sec-timeline" class="bento-card p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+            <div>
+              <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-champagne">
+                03 / EVENT SCHEDULE
+              </span>
+              <h2 class="font-serif text-3xl font-bold text-obsidian mt-1">
+                Lịch Trình Lễ Tốt Nghiệp
+              </h2>
+            </div>
+            <span class="font-mono text-xs text-slate-500">Buổi Sáng • 20.03.2027</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-alabaster border border-obsidian/10 hover:border-champagne transition">
+              <div class="font-mono text-xs font-bold text-cobalt">07:00 — 07:30</div>
+              <h4 class="font-bold text-sm text-obsidian mt-1">Đón Khách & Check-in Sảnh</h4>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                Đón tiếp gia đình, thầy cô và bạn bè tại tiền sảnh Hội trường A.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-alabaster border border-obsidian/10 hover:border-champagne transition">
+              <div class="font-mono text-xs font-bold text-cobalt">07:30 — 08:15</div>
+              <h4 class="font-bold text-sm text-obsidian mt-1">Khai Mạc & Nghi Thức Lễ</h4>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                Phát biểu chúc mừng của Ban Giám Hiệu và Ban Chủ Nhiệm Khoa.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-alabaster border border-obsidian/10 hover:border-champagne transition">
+              <div class="font-mono text-xs font-bold text-champagne">08:15 — 10:00</div>
+              <h4 class="font-bold text-sm text-obsidian mt-1">Vinh Danh & Trao Bằng Cử Nhân</h4>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                Khoảnh khắc bước lên lễ đài nhận Bằng Tốt Nghiệp chính thức.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-alabaster border border-obsidian/10 hover:border-champagne transition">
+              <div class="font-mono text-xs font-bold text-champagne">10:00 — 11:30</div>
+              <h4 class="font-bold text-sm text-obsidian mt-1">Chụp Ảnh Kỷ Niệm Khuôn Viên</h4>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                Giao lưu, nhận hoa chúc mừng và lưu giữ kỷ niệm cùng bạn bè tại BDU.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. THƯ VIỆN KHOẢNH KHẮC (VUỐT NGANG TRÊN MOBILE / LƯỚI BENTO TRÊN DESKTOP) -->
+        <section id="sec-gallery" class="bento-card p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-champagne">
+                04 / EDITORIAL GALLERY
+              </span>
+              <h2 class="font-serif text-3xl font-bold text-obsidian mt-1">
+                Khoảnh Khắc Kỷ Niệm
+              </h2>
+            </div>
+
+            <button type="button" onclick="triggerGalleryUpload()" class="px-3.5 py-2 rounded-full text-xs font-bold bg-obsidian text-alabaster hover:bg-cobalt transition flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+              </svg>
+              Thêm ảnh kỷ niệm
+            </button>
+          </div>
+
+          <div class="mobile-snap-gallery" id="editorial-gallery">
+            <!-- Khung ảnh 1 (Nổi bật toàn chiều rộng trên Desktop) -->
+            <div class="mobile-snap-item featured-wide group rounded-2xl overflow-hidden border border-obsidian/10 bg-obsidian relative cursor-pointer" onclick="openLightboxCard(this)">
+              <div class="aspect-[16/9] w-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#162238] via-[#0D131F] to-[#1D2D4A]">
+                <svg viewBox="0 0 320 120" class="w-64 h-24">
+                  <rect x="10" y="10" width="300" height="100" rx="14" fill="none" stroke="rgba(232,207,160,0.4)" stroke-width="1.2" />
+                  <text x="160" y="55" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="22" font-weight="700" fill="#E8CFA0">Bình Dương University • 2027</text>
+                  <text x="160" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#94A3B8" letter-spacing="2">HẠ VĂN MINH — CLASS OF 2027</text>
+                </svg>
+              </div>
+              <div class="px-4 py-3 bg-white flex items-center justify-between">
+                <span class="text-xs font-bold text-obsidian">Dấu ấn giảng đường Đại Học Bình Dương</span>
+                <span class="font-mono text-[10px] text-slate-400">01</span>
+              </div>
+            </div>
+
+            <!-- Khung ảnh 2 -->
+            <div class="mobile-snap-item group rounded-2xl overflow-hidden border border-obsidian/10 bg-obsidian relative cursor-pointer" onclick="openLightboxCard(this)">
+              <div class="aspect-[4/3] w-full flex flex-col items-center justify-center p-5 text-center bg-gradient-to-br from-[#1A2742] to-[#0D131F]">
+                <svg viewBox="0 0 180 120" class="w-36 h-24">
+                  <polygon points="90,22 136,42 90,62 44,42" fill="#C69C4E" />
+                  <text x="90" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#E8CFA0" letter-spacing="1.5">GRADUATION DAY</text>
+                </svg>
+              </div>
+              <div class="px-4 py-3 bg-white flex items-center justify-between">
+                <span class="text-xs font-bold text-obsidian">Khoảnh khắc tân cử nhân</span>
+                <span class="font-mono text-[10px] text-slate-400">02</span>
+              </div>
+            </div>
+
+            <!-- Khung ảnh 3 -->
+            <div class="mobile-snap-item group rounded-2xl overflow-hidden border border-obsidian/10 bg-obsidian relative cursor-pointer" onclick="openLightboxCard(this)">
+              <div class="aspect-[4/3] w-full flex flex-col items-center justify-center p-5 text-center bg-gradient-to-br from-[#132038] to-[#090E18]">
+                <svg viewBox="0 0 180 120" class="w-36 h-24">
+                  <circle cx="90" cy="46" r="22" fill="none" stroke="#E8CFA0" stroke-width="1.8" />
+                  <text x="90" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#E8CFA0" letter-spacing="1.5">K25 MEMORIES</text>
+                </svg>
+              </div>
+              <div class="px-4 py-3 bg-white flex items-center justify-between">
+                <span class="text-xs font-bold text-obsidian">Thanh xuân cùng tập thể K25</span>
+                <span class="font-mono text-[10px] text-slate-400">03</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-400 mt-3 lg:hidden text-center">
+            ← Vuốt sang ngang để xem thêm ảnh kỷ niệm →
+          </p>
+        </section>
+
+        <!-- 5. SỔ LƯU BÚT & XÁC NHẬN THAM DỰ (RSVP WALL) -->
+        <section id="sec-rsvp" class="bento-card p-6 sm:p-8">
+          <div class="mb-6">
+            <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-champagne">
+              05 / RSVP & WISHING WALL
+            </span>
+            <h2 class="font-serif text-3xl font-bold text-obsidian mt-1">
+              Xác Nhận Tham Dự & Sổ Lưu Bút
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Gửi lời chúc mừng tốt nghiệp và xác nhận sự hiện diện của bạn cùng Hạ Văn Minh nhé!
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+            <!-- Form gửi lời chúc (5 cột trên màn hình rộng) -->
+            <form id="rsvp-form" onsubmit="handleWishSubmit(event)" class="md:col-span-5 space-y-3">
+              <div>
+                <label class="block text-[11px] font-mono uppercase text-slate-500 mb-1.5">Trạng thái tham dự</label>
+                <div class="grid grid-cols-1 gap-2" id="attendance-options">
+                  <button type="button" data-val="Tham dự trực tiếp" onclick="pickAttendance(this)" class="att-btn py-2 px-3 rounded-xl text-xs font-bold border border-obsidian bg-obsidian text-alabaster text-left flex items-center justify-between transition">
+                    <span>✓ Sẽ đến tham dự trực tiếp</span>
+                  </button>
+                  <button type="button" data-val="Gửi lời chúc từ xa" onclick="pickAttendance(this)" class="att-btn py-2 px-3 rounded-xl text-xs font-semibold border border-obsidian/15 bg-alabaster text-slate-700 text-left flex items-center justify-between transition">
+                    <span>✉ Gửi lời chúc mừng từ xa</span>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label for="input-guest-name" class="block text-[11px] font-mono uppercase text-slate-500 mb-1">Tên của bạn</label>
+                <input id="input-guest-name" type="text" required placeholder="Nhập tên hoặc biệt danh..." class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border border-obsidian/15 text-sm focus:outline-none focus:border-obsidian" />
+              </div>
+
+              <div>
+                <label for="input-guest-msg" class="block text-[11px] font-mono uppercase text-slate-500 mb-1">Lời chúc tốt nghiệp</label>
+                <textarea id="input-guest-msg" rows="4" required placeholder="Viết lời chúc gửi tới Hạ Văn Minh..." class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border border-obsidian/15 text-sm focus:outline-none focus:border-obsidian resize-none"></textarea>
+              </div>
+
+              <button type="submit" class="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-[#0D131F] to-[#1E293B] hover:from-[#1D4ED8] hover:to-[#1E40AF] text-alabaster font-bold text-xs uppercase tracking-wider shadow-md transition">
+                Gửi Xác Nhận & Lời Chúc
+              </button>
+            </form>
+
+            <!-- Danh sách lời chúc (7 cột trên màn hình rộng) -->
+            <div class="md:col-span-7 flex flex-col">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="font-mono text-[11px] uppercase text-slate-500" id="wish-counter">
+                  Lời chúc đã gửi (2)
+                </span>
+                <div class="flex gap-1.5">
+                  <button type="button" onclick="filterWishes('all', this)" class="wish-filter-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-obsidian text-white">
+                    Tất cả
+                  </button>
+                  <button type="button" onclick="filterWishes('attend', this)" class="wish-filter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-ivory text-slate-600">
+                    Sẽ tham dự
+                  </button>
+                </div>
+              </div>
+
+              <div id="wishes-container" class="space-y-3 max-h-[370px] overflow-y-auto custom-scroll pr-1">
+                <!-- Render bằng JavaScript -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="text-center py-6 border-t border-obsidian/10">
+          <p class="font-serif italic text-xl text-obsidian">
+            Cảm ơn bạn đã là một phần thanh xuân của Minh!
+          </p>
+          <p class="font-mono text-[11px] text-slate-500 uppercase tracking-widest mt-1">
+            HẠ VĂN MINH • BÌNH DƯƠNG UNIVERSITY • CLASS OF 2027
+          </p>
+        </footer>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       THANH DOCK KÍNH MỜ DƯỚI ĐÁY MÀN HÌNH CHO ĐIỆN THOẠI (< 960px)
+       ===================================================================== -->
+  <div class="lg:hidden fixed bottom-3 inset-x-3 z-50">
+    <div class="max-w-md mx-auto px-3 py-2 rounded-full bg-obsidian/90 backdrop-blur-xl border border-champagne/40 shadow-2xl flex items-center justify-around text-alabaster">
+      <button type="button" id="mobile-music-btn" onclick="toggleAudio()" class="flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] font-medium text-champagneLight">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
+        </svg>
+        <span>Nhạc</span>
+      </button>
+
+      <button type="button" onclick="flipVipPass(); window.scrollTo({top: 0, behavior: 'smooth'});" class="flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] font-medium text-slate-200">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="16" rx="2" /><line x1="7" y1="9" x2="17" y2="9" />
+        </svg>
+        <span>Lật thẻ</span>
+      </button>
+
+      <a href="#sec-rsvp" class="px-4 py-2 rounded-full bg-gradient-to-r from-[#C69C4E] to-[#E8CFA0] text-obsidian font-bold text-xs shadow">
+        Gửi lời chúc
+      </a>
+
+      <button type="button" onclick="sharePage()" class="flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] font-medium text-slate-200">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92c0-1.61-1.31-2.92-2.92-2.92z" />
+        </svg>
+        <span>Chia sẻ</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL CHỈNH SỬA THÔNG TIN NHANH (QUICK CUSTOMIZER DRAWER)
+       ===================================================================== -->
+  <div id="quick-edit-modal" class="fixed inset-0 z-[10000] bg-obsidian/80 backdrop-blur-md hidden items-center justify-center p-4" onclick="closeQuickEditModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-obsidian/10 space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-serif text-2xl font-bold text-obsidian">Tùy Chỉnh Thông Tin Thiệp</h3>
+        <button type="button" onclick="closeQuickEditModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">×</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-mono uppercase text-slate-500 mb-1">Họ tên Tân Cử Nhân</label>
+          <input id="edit-name" type="text" value="Hạ Văn Minh" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block font-mono uppercase text-slate-500 mb-1">Ngành học & Khóa</label>
+          <input id="edit-major" type="text" value="Công Nghệ Thông Tin • Khóa K25 (2022–2026)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-mono uppercase text-slate-500 mb-1">Ngày & Giờ</label>
+            <input id="edit-time" type="text" value="Thứ Bảy • 07:30 Sáng" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block font-mono uppercase text-slate-500 mb-1">Địa điểm</label>
+            <input id="edit-venue" type="text" value="Hội Trường A — ĐH Bình Dương" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-mono uppercase text-slate-500 mb-1">Link Google Sheets API (Sổ lưu bút đám mây)</label>
+          <input id="edit-api" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-mono" />
+        </div>
+      </div>
+
+      <div class="pt-2 flex gap-2">
+        <button type="button" onclick="applyQuickEdits()" class="flex-1 py-3 rounded-xl bg-obsidian text-alabaster font-bold text-xs uppercase tracking-wider hover:bg-cobalt transition">
+          Áp Dụng Thay Đổi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX XEM ẢNH PHÓNG TO -->
+  <div id="lightbox-overlay" class="fixed inset-0 z-[10000] bg-obsidian/95 backdrop-blur-lg hidden items-center justify-center p-4" onclick="closeLightbox()">
+    <div class="max-w-3xl w-full text-center" onclick="event.stopPropagation()">
+      <img id="lightbox-image" src="" alt="Phóng to" class="max-h-[78vh] mx-auto rounded-2xl border border-champagne/40 shadow-2xl" />
+      <p id="lightbox-cap" class="text-sm font-semibold text-champagneLight mt-3"></p>
+      <button type="button" onclick="closeLightbox()" class="mt-3 px-5 py-1.5 rounded-full bg-white/10 text-white text-xs">
+        Đóng lại
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST THÔNG BÁO -->
+  <div id="app-toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[11000] px-5 py-2.5 rounded-full bg-obsidian text-champagneLight border border-champagne/50 text-xs font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300"></div>
+
+  <script>
+    /* =====================================================================
+       CẤU HÌNH MẶC ĐỊNH & TRẠNG THÁI ỨNG DỤNG
+       ===================================================================== */
+    let GOOGLE_SHEET_API_URL = localStorage.getItem('hvm_grad_api_url') || '';
+    let selectedAttendance = 'Tham dự trực tiếp';
+    let currentWishFilter = 'all';
+    let isAudioPlaying = false;
+
+    const WISHES_STORAGE_KEY = 'hvm_bdu_2026_wishes_v2';
+    const initialWishes = [
+      {
+        name: 'Tập thể lớp 25TH01 — BDU',
+        status: 'Tham dự trực tiếp',
+        msg: 'Chúc mừng Hạ Văn Minh chính thức tốt nghiệp! Chúc ông bạn luôn giữ vững ngọn lửa đam mê công nghệ và gặt hái thật nhiều thành công rực rỡ!',
+        time: '20/11/2026 09:15'
+      },
+      {
+        name: 'Gia đình & Người thân',
+        status: 'Tham dự trực tiếp',
+        msg: 'Tự hào về những nỗ lực suốt bốn năm đại học của Minh. Chúc con bước sang chặng đường mới thật bản lĩnh, vững vàng và hạnh phúc!',
+        time: '20/11/2026 10:40'
+      }
+    ];
+
+    /* =====================================================================
+       1. MỞ KHÓA THẺ ĐẶC QUYỀN (STAMP-TO-UNLOCK) & ÂM THANH
+       ===================================================================== */
+    function playWarmChord() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const freqs = [261.63, 329.63, 392.00, 493.88, 587.33]; // Cmaj9
+        freqs.forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.08);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.07, ctx.currentTime + i * 0.08 + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.08 + 1.2);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.08);
+          osc.stop(ctx.currentTime + i * 0.08 + 1.25);
+        });
+      } catch (e) {}
+    }
+
+    function unlockGraduationPass() {
+      const gate = document.getElementById('intro-gate');
+      const stamp = document.getElementById('verified-stamp');
+      if (gate.classList.contains('unlocked')) return;
+
+      stamp.classList.add('stamped');
+      playWarmChord();
+
+      const bgm = document.getElementById('bgm-player');
+      bgm.play().then(() => {
+        isAudioPlaying = true;
+        updateMusicButtonsUI();
+      }).catch(() => {});
+
+      setTimeout(() => {
+        gate.classList.add('unlocked');
+        if (typeof confetti === 'function') {
+          confetti({
+            particleCount: 80,
+            spread: 75,
+            origin: { y: 0.6 },
+            colors: ['#C69C4E', '#E8CFA0', '#1D4ED8', '#0D131F']
+          });
+        }
+      }, 520);
+    }
+
+    function reopenIntroGate() {
+      const gate = document.getElementById('intro-gate');
+      const stamp = document.getElementById('verified-stamp');
+      stamp.classList.remove('stamped');
+      gate.classList.remove('unlocked');
+    }
+
+    function toggleAudio() {
+      const bgm = document.getElementById('bgm-player');
+      if (isAudioPlaying) {
+        bgm.pause();
+        isAudioPlaying = false;
+        showToast('Đã tắt âm thanh nền');
+      } else {
+        bgm.play().then(() => {
+          isAudioPlaying = true;
+          showToast('Đang phát nhạc nền');
+        }).catch(() => {
+          playWarmChord();
+          showToast('Đã phát hợp âm chúc mừng (thêm assets/bgm.mp3 để phát nhạc dài)');
+        });
+      }
+      updateMusicButtonsUI();
+    }
+
+    function updateMusicButtonsUI() {
+      const dBtn = document.getElementById('desktop-music-btn');
+      const mBtn = document.getElementById('mobile-music-btn');
+      if (isAudioPlaying) {
+        dBtn?.classList.add('ring-2', 'ring-champagne');
+        mBtn?.classList.add('text-white');
+      } else {
+        dBtn?.classList.remove('ring-2', 'ring-champagne');
+        mBtn?.classList.remove('text-white');
+      }
+    }
+
+    /* =====================================================================
+       2. HIỆU ỨNG NGHIÊNG 3D THEO CHUỘT TRÊN LAPTOP & LẬT THẺ HAI MẶT
+       ===================================================================== */
+    const tiltZone = document.getElementById('pass-tilt-zone');
+    const vipCard = document.getElementById('vip-pass-card');
+    const holoFront = document.getElementById('holo-sheen-front');
+
+    function flipVipPass() {
+      vipCard.classList.toggle('is-flipped');
+    }
+
+    if (tiltZone && window.matchMedia('(pointer: fine)').matches) {
+      tiltZone.addEventListener('mousemove', (e) => {
+        if (vipCard.classList.contains('is-flipped')) return;
+        const rect = tiltZone.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const rotateY = ((x / rect.width) - 0.5) * 14;
+        const rotateX = ((y / rect.height) - 0.5) * -14;
+
+        vipCard.style.transition = 'transform 0.1s ease-out';
+        vipCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+
+        if (holoFront) {
+          holoFront.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
+          holoFront.style.setProperty('--my', `${(y / rect.height) * 100}%`);
+        }
+      });
+
+      tiltZone.addEventListener('mouseleave', () => {
+        vipCard.style.transition = 'transform 0.75s cubic-bezier(0.23, 1, 0.32, 1)';
+        vipCard.style.transform = vipCard.classList.contains('is-flipped') ? 'rotateY(180deg)' : 'rotateX(0deg) rotateY(0deg)';
+      });
+    }
+
+    /* =====================================================================
+       3. TẢI ẢNH CHÂN DUNG & THÊM ẢNH KỶ NIỆM TRỰC TIẾP TRÊN TRÌNH DUYỆT
+       ===================================================================== */
+    function triggerAvatarUpload() {
+      document.getElementById('avatar-upload-input').click();
+    }
+
+    document.getElementById('avatar-upload-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = document.getElementById('vip-avatar-img');
+        const ph = document.getElementById('vip-avatar-placeholder');
+        img.src = ev.target.result;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+        showToast('Đã cập nhật ảnh lên Thẻ VIP!');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function triggerGalleryUpload() {
+      document.getElementById('gallery-upload-input').click();
+    }
+
+    document.getElementById('gallery-upload-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const gallery = document.getElementById('editorial-gallery');
+        const count = gallery.children.length + 1;
+        const card = document.createElement('div');
+        card.className = 'mobile-snap-item group rounded-2xl overflow-hidden border border-obsidian/10 bg-obsidian relative cursor-pointer';
+        card.onclick = function () { openLightboxCard(this); };
+        card.innerHTML = `
+          <div class="aspect-[4/3] w-full overflow-hidden">
+            <img src="${ev.target.result}" alt="Kỷ niệm tốt nghiệp" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+          </div>
+          <div class="px-4 py-3 bg-white flex items-center justify-between">
+            <span class="text-xs font-bold text-obsidian">Khoảnh khắc kỷ niệm mới</span>
+            <span class="font-mono text-[10px] text-slate-400">0${count}</span>
+          </div>
+        `;
+        gallery.appendChild(card);
+        showToast('Đã thêm ảnh mới vào Album!');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function openLightboxCard(cardEl) {
+      const img = cardEl.querySelector('img');
+      if (!img) {
+        showToast('Bấm "Thêm ảnh kỷ niệm" ở góc trên để tải ảnh của bạn vào khung này');
+        return;
+      }
+      const cap = cardEl.querySelector('span')?.textContent || '';
+      document.getElementById('lightbox-image').src = img.src;
+      document.getElementById('lightbox-cap').textContent = cap;
+      const lb = document.getElementById('lightbox-overlay');
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById('lightbox-overlay');
+      lb.classList.add('hidden');
+      lb.classList.remove('flex');
+    }
+
+    /* =====================================================================
+       4. ĐẾM NGƯỢC & TẢI FILE LỊCH SỰ KIỆN (.ICS)
+       ===================================================================== */
+    const targetCeremony = new Date('2027-03-20T07:30:00+07:00').getTime();
+
+    function tickCountdown() {
+      const diff = targetCeremony - Date.now();
+      if (diff <= 0) return;
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff / 3600000) % 24);
+      const m = Math.floor((diff / 60000) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+      document.getElementById('cd-days').textContent = String(d).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
+    }
+    setInterval(tickCountdown, 1000);
+    tickCountdown();
+
+    function downloadICSFile() {
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'BEGIN:VEVENT',
+        'DTSTART:20270320T003000Z',
+        'DTEND:20270320T043000Z',
+        'SUMMARY:Lễ Tốt Nghiệp Tân Cử Nhân Hạ Văn Minh - Đại học Bình Dương',
+        'LOCATION:Hội Trường A - Trường Đại Học Bình Dương, 504 Đại lộ Bình Dương, Phường Phú Lợi, Thành phố Hồ Chí Minh',
+        'DESCRIPTION:Trân trọng kính mời bạn tham dự Lễ Tốt Nghiệp của Hạ Văn Minh.',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'Le-Tot-Nghiep-Ha-Van-Minh-2026.ics';
+      link.click();
+      showToast('Đã tải file lịch nhắc nhở (.ics)!');
+    }
+
+    /* =====================================================================
+       5. SỔ LƯU BÚT & XÁC NHẬN THAM DỰ (RSVP WALL)
+       ===================================================================== */
+    function getStoredWishes() {
+      try {
+        const raw = localStorage.getItem(WISHES_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : initialWishes;
+      } catch (e) {
+        return initialWishes;
+      }
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function renderWishes() {
+      const all = getStoredWishes();
+      const filtered = currentWishFilter === 'attend'
+        ? all.filter(w => w.status === 'Tham dự trực tiếp')
+        : all;
+
+      document.getElementById('wish-counter').textContent = `Lời chúc đã gửi (${filtered.length})`;
+      const container = document.getElementById('wishes-container');
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 bg-alabaster rounded-2xl">Chưa có lời chúc nào trong mục này.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <div class="p-4 rounded-2xl bg-alabaster border border-obsidian/10">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-xs sm:text-sm text-obsidian">${escapeHTML(item.name)}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold ${
+              item.status === 'Tham dự trực tiếp'
+                ? 'bg-emerald-500/15 text-emerald-800 border border-emerald-500/30'
+                : 'bg-champagne/20 text-obsidian'
+            }">${escapeHTML(item.status)}</span>
+          </div>
+          <p class="text-xs sm:text-[13px] text-slate-600 mt-1.5 leading-relaxed whitespace-pre-line">${escapeHTML(item.msg)}</p>
+          <div class="font-mono text-[10px] text-slate-400 mt-2">${escapeHTML(item.time)}</div>
+        </div>
+      `).join('');
+    }
+
+    function pickAttendance(btn) {
+      selectedAttendance = btn.dataset.val;
+      document.querySelectorAll('.att-btn').forEach(b => {
+        b.className = 'att-btn py-2 px-3 rounded-xl text-xs font-semibold border border-obsidian/15 bg-alabaster text-slate-700 text-left flex items-center justify-between transition';
+      });
+      btn.className = 'att-btn py-2 px-3 rounded-xl text-xs font-bold border border-obsidian bg-obsidian text-alabaster text-left flex items-center justify-between transition';
+    }
+
+    function filterWishes(mode, btn) {
+      currentWishFilter = mode;
+      document.querySelectorAll('.wish-filter-btn').forEach(b => {
+        b.className = 'wish-filter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-ivory text-slate-600';
+      });
+      btn.className = 'wish-filter-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-obsidian text-white';
+      renderWishes();
+    }
+
+    async function handleWishSubmit(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('input-guest-name');
+      const msgEl = document.getElementById('input-guest-msg');
+      const name = nameEl.value.trim();
+      const msg = msgEl.value.trim();
+      if (!name || !msg) return;
+
+      const timeStr = new Date().toLocaleString('vi-VN', {
+        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      const entry = { name, status: selectedAttendance, msg, time: timeStr };
+      const list = getStoredWishes();
+      list.unshift(entry);
+      localStorage.setItem(WISHES_STORAGE_KEY, JSON.stringify(list));
+
+      nameEl.value = '';
+      msgEl.value = '';
+      renderWishes();
+      showToast('Cảm ơn bạn! Lời chúc đã được ghi vào Sổ Lưu Bút.');
+
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 55, spread: 65, origin: { y: 0.7 }, colors: ['#C69C4E', '#0D131F', '#1D4ED8'] });
+      }
+
+      if (GOOGLE_SHEET_API_URL) {
+        try {
+          await fetch(GOOGLE_SHEET_API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(entry)
+          });
+        } catch (err) {}
+      }
+    }
+
+    /* =====================================================================
+       6. TÙY CHỈNH THÔNG TIN NHANH & MÃ QR ĐỘNG
+       ===================================================================== */
+    function openQuickEditModal() {
+      document.getElementById('edit-api').value = GOOGLE_SHEET_API_URL;
+      const modal = document.getElementById('quick-edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQuickEditModal() {
+      const modal = document.getElementById('quick-edit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function applyQuickEdits() {
+      const newName = document.getElementById('edit-name').value.trim();
+      const newMajor = document.getElementById('edit-major').value.trim();
+      const newTime = document.getElementById('edit-time').value.trim();
+      const newVenue = document.getElementById('edit-venue').value.trim();
+      const newApi = document.getElementById('edit-api').value.trim();
+
+      if (newName) {
+        document.getElementById('display-name').textContent = newName;
+        document.getElementById('back-name').textContent = newName;
+      }
+      if (newMajor) document.getElementById('display-major').textContent = newMajor;
+      if (newTime) {
+        document.getElementById('display-weekday-time').textContent = newTime;
+        document.getElementById('back-time').textContent = newTime;
+      }
+      if (newVenue) document.getElementById('display-venue').textContent = newVenue;
+
+      GOOGLE_SHEET_API_URL = newApi;
+      localStorage.setItem('hvm_grad_api_url', newApi);
+
+      closeQuickEditModal();
+      showToast('Đã cập nhật thông tin trên thiệp!');
+    }
+
+    function initQRCode() {
+      const qr = document.getElementById('pass-qr-code');
+      if (!qr) return;
+      const url = encodeURIComponent(window.location.href);
+      qr.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${url}&color=0D131F&bgcolor=FFFFFF`;
+    }
+
+    function sharePage() {
+      const name = document.getElementById('display-name').textContent;
+      if (navigator.share) {
+        navigator.share({
+          title: `Thiệp Mời Lễ Tốt Nghiệp — ${name}`,
+          text: `Trân trọng kính mời bạn tham dự Lễ Tốt Nghiệp của ${name} tại Trường Đại Học Bình Dương!`,
+          url: window.location.href
+        }).catch(() => {});
+      } else {
+        const tmp = document.createElement('input');
+        tmp.value = window.location.href;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+        showToast('Đã sao chép liên kết thiệp mời!');
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('app-toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    // Khởi tạo
+    renderWishes();
+    initQRCode();
+  </script>
+</body>
+</html>
